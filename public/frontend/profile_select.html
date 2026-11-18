@@ -15,50 +15,48 @@
 </head>
 <body>
 
-    <!-- this is the main landing page when opening the app for the first time (and in the future) -->
+    <!-- This is where a user will be brought to upon opening the app  -->
 
-    <!-- the page will be split in to 2 columns -->
+    <!-- The user can add a new profile and either create a new account or sign in to an existing one -->
 
-    <!-- the left half will be the logo & name with some flavortext below prompting
-    the user to sign in or make a new account  -->
+    <!-- The user's profile picture will be displayed after they add an account -->
 
-    <!-- the right half will either be the users profile pic and username (if they have an account)
-    or an "add new account" button  -->
+    <!-- There is a temporary link to the admin pages that will be removed -->
 
-    <section id="profileSelectPage" class="vh-100">
+    <div id="profileSelectPage" class="vh-100">
         <div class="container-fluid h-100">
             <div class="row h-100 g-0">
 
-            <!-- Left panel -->
-            <div class="col-5 d-flex flex-column justify-content-center align-items-center">
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <img src="../assets/images/gamer-dailies-logo.png" class="app-logo" alt="Gamer Dailies logo">
-                    <span class="fs-3">Gamer Dailies</span>
+                <!-- Left Panel -->
+                <div class="col-5 d-flex flex-column justify-content-center align-items-center">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <img src="../assets/images/gamer-dailies-logo.png" class="app-logo" alt="Gamer Dailies logo">
+                        <span class="fs-3">Gamer Dailies</span>
+                    </div>
+                    <p class="text-center welcome-text">
+                        Get started by creating an account and adding a new profile!
+                    </p>
                 </div>
-                <p class="text-center welcome-text">
-                Get started by creating an account and adding a new profile!
-                </p>
-            </div>
 
-            <!-- Divider line -->
-            <div class="vr divider-line"></div>
+                <!-- Divider Line -->
+                <div class="vr divider-line"></div>
 
-            <!-- Right panel -->
-            <div class="col d-flex flex-column justify-content-center align-items-center">
-                <a id="addNewProfile" href="sign_up.html"
-                class="add-profile-btn d-flex flex-column justify-content-center align-items-center
-                        rounded-circle border border-2 border-dark text-dark text-decoration-none">
-                    <span class="fw-bold fs-5">+</span>
-                    <span class="fw-bold small">Add New Profile</span>
-                </a>
+                <!-- Right Panel -->
+                <div class="col d-flex flex-column justify-content-center align-items-center">
+                    <a id="addNewProfile" href="register.html"
+                    class="add-profile-btn d-flex flex-column justify-content-center align-items-center
+                            rounded-circle border border-2 border-dark text-dark text-decoration-none">
+                        <span class="fw-bold fs-5">+</span>
+                        <span class="fw-bold small">Add New Profile</span>
+                    </a>
 
-                <!-- temporary link to admin page for viewing/testing REMOVE LATER-->
-                <a href="admin/admin_dashboard.html" class="mt-5 small">[TEMPORARY] View Admin Page</a>
-            </div>
+                    <!-- temporary link to admin page for viewing/testing REMOVE LATER-->
+                    <a href="admin/admin_dashboard.html" class="mt-5 small">[TEMPORARY] View Admin Page</a>
+                </div>
 
             </div>
         </div>
-    </section>
+    </div>
     
 </body>
 </html>

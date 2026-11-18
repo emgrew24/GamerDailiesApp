@@ -15,77 +15,81 @@
 </head>
 <body>
     
-    <!-- this page is where the user will be making/viewing/editing their lists -->
+    <!-- This is where a user will be creating, viewing, or editing their list -->
 
-    <!-- there will be another small sidebar (right) that can be toggled that gives the user options
-    to add to their list page (ex. headings, paragraph, bullet points, dividers, and so on) -->
+    <!-- There is a small collapsible menu on the right with text editing options for the 
+    users list including: different sized headings, bullet points, divders, and so on -->
 
-    <!-- when loading a list already made, the page will be filled with that list data  -->
+    <!-- If a user clicks on a created list, it's data will be loaded onto this page for
+    viewing or editing purposes -->
 
-    <!-- users can edit the list at any point -->
+    <!-- The user has access to a sidebar and can return to the dashboard after saving any
+    updates made to the current list -->
 
     <div class="d-flex vh-100">
 
         <!-- Sidebar Template -->
         <gamer-dailies-sidebar></gamer-dailies-sidebar>
 
-        <!-- Main area: editor + collapsible tool panel -->
+        <!-- Main Area: Editor & Collapsible Tool Panel -->
         <main class="flex-grow-1 d-flex overflow-hidden">
 
             <div id="editorScroll" class="flex-grow-1 overflow-auto px-4 pt-3 pb-4">
 
-            <!-- Top row -->
-            <div class="d-flex justify-content-between align-items-center">
-                <a href="dashboard.html" class="text-dark text-decoration-none d-inline-flex align-items-center gap-2">
-                <i class="bi bi-arrow-left-circle fs-5"></i> Dashboard
-                </a>
-                <button id="saveListBtn" type="button" class="btn btn-success btn-sm fw-bold px-4">Save</button>
-            </div>
-
-            <!-- Title + panel toggle -->
-            <div class="d-flex align-items-start gap-3 mt-2">
-                <div class="flex-grow-1">
-                <label for="listTitle" class="visually-hidden">List title</label>
-                <input id="listTitle" type="text" maxlength="80" placeholder="Add Title"
-                        class="form-control title-input border-0 shadow-none bg-transparent p-0">
-                <div id="titleError" class="text-danger small d-none">Please add a title before saving.</div>
+                <!-- Top Row -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="dashboard.html" class="text-dark text-decoration-none d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left-circle fs-5"></i> Dashboard
+                    </a>
+                    <button id="saveListBtn" type="button" class="btn btn-success btn-sm fw-bold px-4">Save</button>
                 </div>
 
-                <button id="openPanelBtn" type="button" class="btn btn-light border border-2 border-dark rounded-2 p-1 lh-1 fs-5"
-                        aria-expanded="false" aria-controls="toolPanelWrap" aria-label="Open text and list options">
-                <i class="bi bi-arrow-left-circle"></i>
-                </button>
+                <!-- Title & Panel Toggle -->
+                <div class="d-flex align-items-start gap-3 mt-2">
+                    <div class="flex-grow-1">
+                        <label for="listTitle" class="visually-hidden">List title</label>
+                        <input id="listTitle" type="text" maxlength="80" placeholder="Add Title"
+                                class="form-control title-input border-0 shadow-none bg-transparent p-0">
+                        <div id="titleError" class="text-danger small d-none">Please add a title before saving.</div>
+                    </div>
+
+                    <button id="openPanelBtn" type="button" class="btn btn-light border border-2 border-dark rounded-2 p-1 lh-1 fs-5"
+                            aria-expanded="false" aria-controls="toolPanelWrap" aria-label="Open text and list options">
+                        <i class="bi bi-arrow-left-circle"></i>
+                    </button>
+                </div>
+
+                <!-- The Editable Area -->
+                <div id="editor" class="list-editor mt-4" contenteditable="true" role="textbox" aria-multiline="true"
+                    aria-label="List content" data-placeholder="Start typing, or open the options panel to add headings, bullet points, and tables.">
+                </div>
+
             </div>
 
-            <!-- The editable area -->
-            <div id="editor" class="list-editor mt-4" contenteditable="true" role="textbox" aria-multiline="true"
-                aria-label="List content" data-placeholder="Start typing, or open the options panel to add headings, bullet points, and tables."></div>
-            </div>
-
-            <!-- Collapsible tool panel -->
+            <!-- Collapsible Tool Panel -->
             <div id="toolPanelWrap" class="tool-panel-wrap" inert>
-            <div class="tool-panel">
+                <div class="tool-panel">
 
-                <button id="closePanelBtn" type="button" class="btn btn-link text-dark p-0 fs-5 lh-1 mb-2" aria-label="Close options panel">
-                <i class="bi bi-arrow-right-circle"></i>
-                </button>
+                    <button id="closePanelBtn" type="button" class="btn btn-link text-dark p-0 fs-5 lh-1 mb-2" aria-label="Close options panel">
+                    <i class="bi bi-arrow-right-circle"></i>
+                    </button>
 
-                <div class="panel-heading small">Text Options</div>
-                <button type="button" class="panel-item" data-cmd="h1"><span class="fs-4">Heading 1</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="h2"><span class="fs-5">Heading 2</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="h3"><span class="fs-6">Heading 3</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="h4"><span class="small">Heading 4</span><i class="bi bi-plus-lg"></i></button>
+                    <div class="panel-heading small">Text Options</div>
+                    <button type="button" class="panel-item" data-cmd="h1"><span class="fs-4">Heading 1</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="h2"><span class="fs-5">Heading 2</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="h3"><span class="fs-6">Heading 3</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="h4"><span class="small">Heading 4</span><i class="bi bi-plus-lg"></i></button>
 
-                <div class="panel-heading small mt-3">List Options</div>
-                <button type="button" class="panel-item" data-cmd="bullets"><span><i class="bi bi-list-ul me-2"></i>Bullet points</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="square"><span><i class="bi bi-list-ul me-2"></i>Square bullet points</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="numbered"><span><i class="bi bi-list-ol me-2"></i>Numbered list</span><i class="bi bi-plus-lg"></i></button>
+                    <div class="panel-heading small mt-3">List Options</div>
+                    <button type="button" class="panel-item" data-cmd="bullets"><span><i class="bi bi-list-ul me-2"></i>Bullet points</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="square"><span><i class="bi bi-list-ul me-2"></i>Square bullet points</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="numbered"><span><i class="bi bi-list-ol me-2"></i>Numbered list</span><i class="bi bi-plus-lg"></i></button>
 
-                <div class="panel-heading small mt-3">Other Options</div>
-                <button type="button" class="panel-item" data-cmd="table"><span><i class="bi bi-table me-2"></i>Table</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="quote"><span><i class="bi bi-quote me-2"></i>Quote</span><i class="bi bi-plus-lg"></i></button>
-                <button type="button" class="panel-item" data-cmd="divider"><span><i class="bi bi-dash-lg me-2"></i>Divider line</span><i class="bi bi-plus-lg"></i></button>
-            </div>
+                    <div class="panel-heading small mt-3">Other Options</div>
+                    <button type="button" class="panel-item" data-cmd="table"><span><i class="bi bi-table me-2"></i>Table</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="quote"><span><i class="bi bi-quote me-2"></i>Quote</span><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="panel-item" data-cmd="divider"><span><i class="bi bi-dash-lg me-2"></i>Divider line</span><i class="bi bi-plus-lg"></i></button>
+                </div>
             </div>
         </main>
     </div>
@@ -94,8 +98,8 @@
     <div id="selectionBar" class="selection-bar d-none" role="toolbar" aria-label="Text background color"></div>
 
     <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/templates/sidebar.js"></script>
-    <script src="../assets/js/list.js"></script>
+    <script src="frontend_js/templates/sidebar.js"></script>
+    <script src="frontend_js/list.js"></script>
     
 </body>
 </html>

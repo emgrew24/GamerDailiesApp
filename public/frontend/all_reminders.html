@@ -15,18 +15,12 @@
 </head>
 <body>
     
-    <!-- this page will be where the user can view all reminders that have been made -->
+    <!-- This page is where the user can view all of their reminders both active and inactive -->
 
-    <!-- the page will be split up like a T  -->
+    <!-- The user has the option to manage their reminders by making them active or inactive,
+    deleting reminders, renaming, changing the color, and adding a new reminder -->
 
-    <!-- the top half is mostly blank space but will have options to create a new
-    reminder or manage current reminders -->
-
-    <!-- the bottom left half will display the current, active reminders (in order of
-    how soon theyre comming up) -->
-
-    <!-- the bottom right half will display the inactive reminders (ones that are not
-    deleted, just not currently in use) -->
+    <!-- The user has access to the sidebar and can return to the dashboard -->
 
     <div class="d-flex vh-100">
 
@@ -37,79 +31,87 @@
         <main class="flex-grow-1 d-flex flex-column overflow-hidden">
             <div class="flex-grow-1 overflow-auto px-4 pt-3 pb-4">
 
-            <h1 class="display-4 mb-0">Your Reminders</h1>
-            <a href="dashboard.html" class="text-dark text-decoration-none d-inline-flex align-items-center gap-2">
-                <i class="bi bi-arrow-left-circle fs-5"></i> Dashboard
-            </a>
+                <h1 class="display-4 mb-0">Your Reminders</h1>
+                <a href="dashboard.html" class="text-dark text-decoration-none d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left-circle fs-5"></i> Dashboard
+                </a>
 
-            <!-- Toolbar (normal + manage mode) -->
-            <div class="pb-2 mt-2 page-divider">
-                <div id="normalActions" class="d-flex justify-content-end gap-2">
-                <a href="reminder.html" class="btn btn-info btn-sm fw-bold rounded-pill px-3">+ Add New</a>
-                <button id="manageRemindersBtn" type="button" class="btn btn-light border border-dark btn-sm fw-bold rounded-pill">
-                    <i class="bi bi-gear-fill"></i> Manage Reminders
-                </button>
+                <!-- Action Buttons -->
+                <div class="pb-2 mt-2 page-divider">
+                    <div id="normalActions" class="d-flex justify-content-end gap-2">
+                        <a href="reminder.html" class="btn btn-info btn-sm fw-bold rounded-pill px-3">+ Add New</a>
+
+                        <!-- Management Button -->
+                        <button id="manageRemindersBtn" type="button" class="btn btn-light border border-dark btn-sm fw-bold rounded-pill">
+                            <i class="bi bi-gear-fill"></i> Manage Reminders
+                        </button>
+                    </div>
+
+                    <div id="manageActions" class="d-none d-flex justify-content-end">
+                        <button id="doneBtn" type="button" class="btn btn-outline-info btn-sm fw-bold rounded-pill px-3">Done</button>
+                    </div>
                 </div>
 
-                <div id="manageActions" class="d-none d-flex justify-content-end">
-                <button id="doneBtn" type="button" class="btn btn-outline-info btn-sm fw-bold rounded-pill px-3">Done</button>
-                </div>
-            </div>
+                <!-- Active / Inactive Columns -->
+                <div id="remindersArea" class="row mt-3">
+                    <div class="col-md-6 pe-md-4">
+                        <h2 class="h3 mb-3">Active</h2>
+                        <div id="activeReminders" class="d-grid gap-3"></div>
+                    </div>
 
-            <!-- Active / Inactive columns -->
-            <div id="remindersArea" class="row mt-3">
-                <div class="col-md-6 pe-md-4">
-                <h2 class="h3 mb-3">Active</h2>
-                <div id="activeReminders" class="d-grid gap-3"></div>
+                    <div class="col-md-6 ps-md-4 column-divider">
+                        <h2 class="h3 mb-3">Inactive</h2>
+                        <div id="inactiveReminders" class="d-grid gap-3"></div>
+                    </div>
                 </div>
-
-                <div class="col-md-6 ps-md-4 column-divider">
-                <h2 class="h3 mb-3">Inactive</h2>
-                <div id="inactiveReminders" class="d-grid gap-3"></div>
-                </div>
-            </div>
-
             </div>
         </main>
-        </div>
+    </div>
 
-        <!-- Delete confirmation modal -->
-        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h2 class="modal-title h4" id="deleteModalTitle">Delete Reminder?</h2>
-            </div>
-            <div class="modal-body small">
-                <span id="deleteReminderName" class="fw-bold"></span>
-                <span class="text-danger">cannot be recovered once deleted</span>. Are you sure you want to delete?
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm px-3">Delete</button>
-            </div>
-            </div>
-        </div>
-        </div>
 
-        <!-- Shared color / icon picker modal -->
-        <div class="modal fade" id="pickerModal" tabindex="-1" aria-labelledby="pickerModalTitle" aria-hidden="true">
+                <div class="modal-header bg-danger text-white">
+                    <h2 class="modal-title h4" id="deleteModalTitle">Delete Reminder?</h2>
+                </div>
+
+                <div class="modal-body small">
+                    <span id="deleteReminderName" class="fw-bold"></span>
+                    <span class="text-danger">cannot be recovered once deleted</span>. Are you sure you want to delete?
+                </div>
+
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm px-3">Delete</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared Color / Icon Picker Modal -->
+    <div class="modal fade" id="pickerModal" tabindex="-1" aria-labelledby="pickerModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content">
+
                 <div class="modal-header">
                     <h2 class="modal-title h5" id="pickerModalTitle">Edit Color</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+
                 <div class="modal-body">
                     <div id="pickerOptions" class="d-flex flex-wrap gap-2"></div>
                 </div>
+
             </div>
         </div>
     </div>
 
     <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/templates/sidebar.js"></script>
-    <script src="../assets/js/all_reminders.js"></script>
+    <script src="frontend_js/templates/sidebar.js"></script>
+    <script src="frontend_js/all_reminders.js"></script>
 
 </body>
 </html>

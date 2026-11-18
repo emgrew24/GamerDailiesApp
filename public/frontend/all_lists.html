@@ -15,12 +15,12 @@
 </head>
 <body>
     
-    <!-- this is the page where a user can view all of their lists created -->
+    <!-- This is the page where a user can view all of their lists -->
 
-    <!-- towards the top there will be an option to make a new list or
-    manage current lists -->
+    <!-- The user can manage their lists by deleting, duplicating, renaming, sorting, or
+    creating a new list -->
 
-    <!-- the sidebar will be visible here  -->
+    <!-- The user has access to the sidebar and can return to the dashboard -->
 
     <div class="d-flex vh-100">
 
@@ -38,7 +38,6 @@
                 </a>
 
                 <!-- Action Buttons -->
-                <!-- Action buttons (normal + manage mode) -->
                 <div class="pb-2 mt-2 page-divider">
                     <div id="normalActions">
                         <div class="d-flex justify-content-end gap-2">
@@ -49,6 +48,7 @@
                         </div>
                     </div>
 
+                    <!-- Management Buttons -->
                     <div id="manageActions" class="d-none">
                         <div class="d-flex justify-content-end align-items-center gap-3 small">
                             <span id="selectedCount" class="text-info">0 selected</span>
@@ -102,8 +102,8 @@
     </div>
 
     <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/templates/sidebar.js"></script>
-    <script src="../assets/js/all_lists.js"></script>
+    <script src="frontend_js/templates/sidebar.js"></script>
+    <script src="frontend_js/all_lists.js"></script>
 
 </body>
 </html>

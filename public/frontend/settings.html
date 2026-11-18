@@ -15,29 +15,22 @@
 </head>
 <body>
 
-    <!-- this is the settings page where users can customize their verion
-    of the app as they like -->
+    <!-- This is the settings page where a user will find helpful options to
+    improve their experience -->
 
-    <!-- there will be profile settings, general user settings, theme settings,
-    and hopefully accessability settings  -->
+    <!-- The user can pick from different setting categories like profile, 
+    general, personalization, preferences, and more -->
 
-    <!-- the profile settings will include things like: profile image, edit email,
-    edit username, edit password, and delete account -->
+    <!-- The user has access to a sidebar and can return to the dashbaord after
+    saving any changes made -->
 
-    <!-- still need to figure out what general user settings will be -->
-
-    <!-- theme settings will include things like: option to change to dark mode, option 
-    to create your own theme (colors), and maybe an option to change the font -->
-
-    <!-- accessability settings will unfortunatly be an afterthought but will hopefully be 
-    included if progress goes well -->
 
     <div class="d-flex vh-100">
 
         <!-- Sidebar Template -->
         <gamer-dailies-sidebar></gamer-dailies-sidebar>
 
-        <!-- Main content -->
+        <!-- Main Content -->
         <main class="flex-grow-1 d-flex flex-column overflow-hidden px-4 pt-3 pb-4">
 
             <div>
@@ -48,11 +41,12 @@
 
             <div class="settings-panel d-flex flex-grow-1 mt-3">
 
-            <!-- Category list -->
-            <div id="categoryList" class="settings-categories" role="tablist" aria-orientation="vertical"
-                aria-label="Settings categories"></div>
+                <!-- Category List -->
+                <div id="categoryList" class="settings-categories" role="tablist" aria-orientation="vertical"
+                    aria-label="Settings categories">
+                </div>
 
-                <!-- Settings for the selected category -->
+                <!-- Settings For The Selected Category -->
                 <section id="settingsContent" class="settings-content flex-grow-1" role="tabpanel" tabindex="0">
                     <h1 id="categoryTitle" class="h4 pb-1 settings-title"></h1>
                     <div id="settingsList"></div>
@@ -63,7 +57,7 @@
     </div>
 
     <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/templates/sidebar.js"></script>
-    <script src="../assets/js/settings.js"></script>
+    <script src="frontend_js/templates/sidebar.js"></script>
+    <script src="frontend_js/settings.js"></script>
 </body>
 </html>

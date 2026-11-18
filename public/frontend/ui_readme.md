@@ -1,6 +1,7 @@
 # -- Introduction ------
 This temporary file is going to be used for noting UI updates as it's being 
 developed and a quick description of each page.
+(apologies, these md files look garbage on github)
 
 # -- File List -------------------- Description ------------------------------------------------------
 admin
@@ -13,11 +14,11 @@ admin
 - all_reminders.html            - Where a user can see all their reminders
 - dashboard.html                - Main landing page for users after sign in
 - list.html                     - Where a user creates a new list
+- login.html                    - Login page for returning users
 - profile_select.html           - Opening page when a user enters the app
+- register.html                 - Register page for new users
 - reminder.html                 - Where a user creates a new reminder
 - settings.html                 - The app settings a user can customize
-- sign_in.html                  - Sign in page for returning users
-- sign_up.html                  - Sign up page for new users
 
 # ----------------------------------------------------------------------------------------------------
 

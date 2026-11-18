@@ -16,14 +16,14 @@
 </head>
 <body>
     
-    <!-- this is the main landing page after a user has signed in to their account -->
+    <!-- This is the main landing page once a user has signed into their account -->
 
-    <!-- on this page a user will be able to see a split view and a sidebar with options -->
+    <!-- The user can see a basic view of all of the functions including: create a new
+    list/reminder, brief list of upcoming reminders and a recent activity section 
+    for recent list activity -->
 
-    <!-- the split view upper half will have 2 buttons, one to make a new reminder and the other a new list,
-    and display the top 3-5 upcoming reminders -->
-
-    <!-- the lower half will display the most recently opened/edited lists  -->
+    <!-- The user has access to a sidebar with quick actions for creating a new list/reminder,
+    accessing the settings, or logging out of their account -->
 
     <div class="d-flex vh-100">
 
@@ -41,32 +41,32 @@
 
             <div class="flex-grow-1 overflow-auto px-4 py-4">
 
-            <!-- Create New List/Reminder Buttons & Upcoming Reminders -->
-            <div class="row pb-4 section-divider">
+                <!-- Create New List/Reminder Buttons & Upcoming Reminders -->
+                <div class="row pb-4 section-divider">
 
-                <div class="col-md-5 d-flex justify-content-center gap-5">
-                    <div>
-                        <a href="reminder.html" class="quick-action text-dark text-decoration-none text-center">
-                            <div class="action-tile"><i class="bi bi-alarm-fill"></i></div>
+                    <div class="col-md-5 d-flex justify-content-center gap-5">
+                        <div>
+                            <a href="reminder.html" class="quick-action text-dark text-decoration-none text-center">
+                                <div class="action-tile"><i class="bi bi-alarm-fill"></i></div>
+                                <small class="fw-bold">+ New Reminder</small>
+                            </a>
+                        </div>
+                
+                        <a href="list.html" class="quick-action text-dark text-decoration-none text-center">
+                            <div class="action-tile"><i class="bi bi-file-earmark-text-fill"></i></div>
+                            <small class="fw-bold">+ New List</small>
                         </a>
-                        <small class="fw-bold">+ New Reminder</small>
                     </div>
-               
-                    <a href="list.html" class="quick-action text-dark text-decoration-none text-center">
-                        <div class="action-tile"><i class="bi bi-file-earmark-text-fill"></i></div>
-                        <small class="fw-bold">+ New List</small>
-                    </a>
+
+                    <div class="col-md-6 section-divider-col ps-4">
+                        <h2 class="h5 mb-3">Upcoming Reminders</h2>
+                        <div id="upcomingReminders" class="d-grid gap-3"></div>
+                    </div>
                 </div>
 
-                <div class="col-md-6 section-divider-col ps-4">
-                <h2 class="h5 mb-3">Upcoming Reminders</h2>
-                <div id="upcomingReminders" class="d-grid gap-3"></div>
-                </div>
-            </div>
-
-            <!-- Recent Activity -->
-            <h2 class="h3 mt-4 mb-3">Recent Activity</h2>
-            <div id="recentLists" class="row row-cols-3 row-cols-xl-4 g-4"></div>
+                <!-- Recent Activity -->
+                <h2 class="h3 mt-4 mb-3">Recent Activity</h2>
+                <div id="recentLists" class="row row-cols-3 row-cols-xl-4 g-4"></div>
 
             </div>
         </main>
@@ -75,8 +75,8 @@
 
 
     <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/templates/sidebar.js"></script> 
-    <script src="../assets/js/dashboard.js"></script>
+    <script src="frontend_js/templates/sidebar.js"></script> 
+    <script src="frontend_js/dashboard.js"></script>
 
 </body>
 </html>
