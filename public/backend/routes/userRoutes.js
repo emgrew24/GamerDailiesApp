@@ -1,12 +1,23 @@
-// All of the routing for user related functions
+// All of the routing for user related processes
 
-require('dotenv').config();
 const express = require('express');
-const {createUser} = require('../controllers/userController');
+const router = express.Router();
 
-const app = express();
-app.use(express.json());
+// Import controller functions
+const {
+    register,        // POST / - creates a new user account with a hashed password
+    login
+} = require('../controllers/userController');
 
-app.post()
 
-// May be switching this over to IPC handlers
+// --- POST /api/users/ -------------------
+// Accepts { email, username, password } in the req body
+router.post('/register', register);
+
+// --- POST /api/users/ -------------------
+// Accepts { email, password } in the req body
+router.post('/login', login);
+
+
+// Export the router
+module.exports = router;

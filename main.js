@@ -1,11 +1,16 @@
-const { app, BrowserWindow } = require('electron'); // Importing electron
+const { app, BrowserWindow, ipcMain } = require('electron'); // Importing electron
 const path = require('node:path');
 const { getPool } = require('./public/backend/config/db'); // Importing database connection logic
-// const { createUser } = require('./public/backend/controllers/userController');
-
+const server = require('./public/api/server'); // Importing API URL logic
 
 // Decide where IPC handlers will live 
 // (either here or in a seperate file)
+
+// Handle API URL
+ipcMain.handle('config:get', () => ({
+  apiBase: server.getBaseUrl(),
+  token: server.token,
+}));
 
 
 let win
@@ -29,11 +34,21 @@ const createWindow = () => {
 
   win.loadFile('public/frontend/profile_select.html'); // Whatever file will load first on startup
 
-}
+};
 
 // Create the window
-app.whenReady().then(() => {
-  createWindow()
+app.whenReady().then(async () => {
+  
+  try{
+    await server.start();  // Create the API URL
+  } catch (err) {
+    console.error('[Server Start] - Failed to start API: ', err.message);
+  }
+
+
+  createWindow();
+
+  
 
   // Start connecting to database
   // NOTE - because my server/database sleeps when not in use, it might take
@@ -46,14 +61,14 @@ app.whenReady().then(() => {
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow()
-    }
-  })
-})
+      createWindow();
+    };
+  });
+});
 
 // Quit the app when all windows are closed
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    app.quit()
-  }
-})
+    app.quit();
+  };
+});

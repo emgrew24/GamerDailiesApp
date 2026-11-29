@@ -1,61 +1,164 @@
 // This is where the user functionality is created
 // Includes the database interactions
 
-const bcrypt = require('bcrypt');
-const { getPool, sql} = require('../config/server');
+const bcrypt = require('bcryptjs');
+const { getPool, sql} = require('../config/db');
 
 // Have a max number of login attempts before the user gets timed out for a short while
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_MINUTES = 10;
+// const MAX_FAILED_ATTEMPTS = 5;
+// const LOCKOUT_MINUTES = 10;
 
 
+// -- Register -----------------------------------------------------
+// Route handler
 // Inserts a new user in the database after they create an account
-// Returns the users public information
-async function createUser(username, password, email){
+async function register(req, res){
+    console.log('[API] - Routed to /api/users/register');  // remove
+    console.log('[register] - Body: ', req.body);
+
+    const { email, username, password } = req.body;
+
+    // Check if all values were entered before continuing
+    if (!email || !username || !password){
+        console.log('[REGISTER] - Enter values in all fields');
+        throw new Error("Please enter all fields");
+    };
+
+    // Create the user and add them to the database
+    try{
+        const user = await createUser(email, username, password);
+        return res.status(201).json(user);
+    } catch (err) {
+        // Check if there are duplicate values (aka. values already in use by another user)
+        if(err.number === 2627 || err.number === 2601) {
+            return res.status(409).json({ message: 'Email or username already in use' });
+        };
+        console.error('[register Error] - ', err.message);
+        return res.status(500).json({ message: 'Server error' });
+    }
+};
+
+
+// -- Create User ------------------------------------------------------
+// Take values from register and add a new user to the database
+// Returns the new user
+async function createUser(email,username,password) {
 
     // Create a hash of the users password for security
-    const hash = await bcrypt.hash(password, 12);
+    const salt = await bcrypt.genSalt(10);
+    const hashedpassword = await bcrypt.hash(password, salt);
 
     // Start the database connection
     const pool = await getPool(); 
-    console.log('[createUser] - Connecting to DB...');  
+    console.log('[register] - Connecting to DB...');  
 
     // Build the SQL query and insert the new values
     const result = await pool.request()
         .input('username', sql.NVarChar(50), username.trim())
         .input('email', sql.NVarChar(320), email.trim().toLowerCase())
-        .input('password_hash', sql.VarChar(255), hash)
+        .input('password_hash', sql.VarChar(255), hashedpassword)
         .query(`
             INSERT INTO dbo.Users (username, email, password_hash) 
             OUTPUT INSERTED.Id AS id, INSERTED.username, INSERTED.email,
                 INSERTED.profile_picture_url AS profilePictureUrl, INSERTED.is_admin AS isAdmin
             VALUES (@username, @email, @password_hash)
         `);
-    console.log('[createUser] - Insert user successful!');
+    console.log('[register] - Insert user successful!');
+    console.log('[register] - The results: ', result.recordset[0]);  // remove
     return result.recordset[0];
 };
 
 
-// Find a user by their email (as long as they arent locked out)
-async function getUserByEmail(email){
-    const pool = await getPool();
-    console.log('[getUserByEmail] - Connecting to DB...');
 
-    // Build the SQL query and search for the users email in the database
+// -- Login ----------------------------------------------------------
+// Route handler
+// Allow an existing user to login to their account
+async function login(req, res){
+    console.log('[API] - Routed to /api/users/login');  // remove
+    console.log('[login] - Body: ', req.body);
+
+    const {email, password} = req.body;
+
+    // Check if all values were entered before continuing
+    if (!email || !password){
+        console.log('[LOGIN] - Enter values in all fields');
+        throw new Error("Please enter all fields");
+    };
+
+    try{
+        const user = await verifyUser(email, password);
+
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        return res.status(200).json(user);
+    } catch (err) {
+        console.error('[login Error] - ', err.message);
+        return res.status(500).json({ message: 'Server error' });
+    };
+};
+
+
+
+// -- Verify User -----------------------------------------------------
+// Authenticate the user attempting to login
+// Returns the user if credentials are valid, otherwise returns null
+async function verifyUser(email, password){
+
+    // Start the database connection
+    const pool = await getPool(); 
+    console.log('[login] - Connecting to DB...'); 
+
     const result = await pool.request()
         .input('email', sql.NVarChar(320), email.trim().toLowerCase())
         .query(`
-            SELECT Id, username, email, password_hash, profile_picture_url,
-                account_status, failed_login_count, is_admin,
-                CASE WHEN lockout_end > SYSUTCDATETIME() THEN 1 ELSE 0 END AS is_locked
+            SELECT Id AS id, username, email, password_hash,
+                profile_picture_url AS profilePictureUrl, is_admin AS isAdmin
             FROM dbo.Users
             WHERE email = @email
         `);
     
-    return result.recordset[0] || null;
+    const user = result.recordset[0];
+
+    // If no user is found, return null
+    if(!user) return null;
+
+    // Check if passwords match
+    const match = await bcrypt.compare(password, user.password_hash);
+    if(!match) return null;
+
+    // Be sure to not send the password to frontend
+    delete user.password_hash;
+    return user;
 }
 
-// Have a function that verifies the user
 
 
-module.exports = {createUser, getUserByEmail};
+// -- Find User (email) -----------------------------------------------
+// Find a user by their email (as long as they arent locked out)
+// async function getUserByEmail(req, res){
+
+//     const email = req.body;
+
+//     const pool = await getPool();
+//     console.log('[getUserByEmail] - Connecting to DB...');
+
+//     // Build the SQL query and search for the users email in the database
+//     const result = await pool.request()
+//         .input('email', sql.NVarChar(320), email.trim().toLowerCase())
+//         .query(`
+//             SELECT Id, username, email, password_hash, profile_picture_url,
+//                 account_status, failed_login_count, is_admin,
+//                 CASE WHEN lockout_end > SYSUTCDATETIME() THEN 1 ELSE 0 END AS is_locked
+//             FROM dbo.Users
+//             WHERE email = @email
+//         `);
+    
+//     return result.recordset[0] || null;
+// }
+
+
+
+
+module.exports = {register, login};

@@ -6,6 +6,23 @@
 // Disclaimer!!!!!! - a lot of this has to be reworked to make it fit into
 // the systems I have planned now but it'll be ok in the end
 
+
+// Cache the API URL to avoid multiple asks
+let cached;
+
+async function getConfig(){
+    if(!cached) cached = await window.config.get();
+    return cached;
+};
+
+async function apiFetch(path, options ={}) {
+    const { apiBase, token } = await getConfig();
+    return fetch(`${apiBase}${path}`, {
+        ...options,
+        headers: { 'x-api-token': token, 'Content-Type': 'application/json', ...options.headers },
+    });
+};
+
 // -------------------------------------------------------
 // == Register ===========================================
 
@@ -16,22 +33,24 @@ if(registerForm){
         // Prevent page refresh on form submit
         e.preventDefault();
 
+        console.log('[registerForm] - Submit btn clicked!');   // remove
+
         // Read the user-entered values and ensure they are valid
         const email = document.getElementById('email').value;
-        const name = document.getElementById('name').value;
+        const username = document.getElementById('username').value;
         const password = document.getElementById('password').value;
 
-        // Write the validation checks for the values
+        // Write the validation checks for the values before POST
 
-        // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        // THIS IS NOT ABLE TO BE TESTED YET
-        // NEED TO SET UP API LINK AND ROUTING STILL
+        // [ checks here ]
+
+        // console.log('[registerForm] - Attempting to register...');    // remove
+
         try{
-            // Send a POST request to [route link] with the data
-            const res = await fetch(`${API_URL}/users/register`, {
+            // Send a POST request to /api/users/register with the data
+            const res = await apiFetch('/api/users/register', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({email, name, password})
+                body: JSON.stringify({ email, username, password }),
             });
 
             // Parse JSON res body
@@ -72,20 +91,17 @@ if(loginForm){
 
         // Read the user-entered values and ensure they are valid
         const email = document.getElementById('email').value;
-        const name = document.getElementById('name').value;
         const password = document.getElementById('password').value;
 
         // Write the validation checks for the values
 
-        // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        // THIS IS NOT ABLE TO BE TESTED YET
-        // NEED TO SET UP API LINK AND ROUTING STILL
+        // [ checks here ]
+
         try{
-            // Send a POST request to [route link] with the username/email and password
-            const res = await fetch(`${API_URL}/users/login`, {
+            // Send a POST request to /api/users/login with the email and password
+            const res = await apiFetch('/api/users/login', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json'},
-                body: JSON.stringify({ email, name, password })
+                body: JSON.stringify({ email, password }),
             });
 
             // Parse JSON body
