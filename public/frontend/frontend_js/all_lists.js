@@ -1,5 +1,4 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
-const profile = { name: "SuperGamer24" };
 
 let lists = [
   { id: 1, title: "Daily Quests",    created: "2026-09-01" },
@@ -206,5 +205,4 @@ document.getElementById("sortMenu").addEventListener("click", (e) => {
   renderLists();
 });
 
-document.getElementById("profileName").textContent = `${profile.name}'s Dashboard`;
 renderLists();

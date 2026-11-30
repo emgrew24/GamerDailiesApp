@@ -1,5 +1,4 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
-const profile = { name: "SuperGamer24" };
 
 // Soft colors so highlighted text stays readable
 const HIGHLIGHTS = ["#fff3a3", "#ffd6a5", "#c7f0c2", "#ffc2dd", "#bfeff0", "#bde3ff"];
@@ -189,4 +188,3 @@ document.getElementById("saveListBtn").addEventListener("click", () => {
 
 /* ---------- Init ---------- */
 buildSelectionBar();
-document.getElementById("profileName").textContent = `${profile.name}'s Dashboard`;

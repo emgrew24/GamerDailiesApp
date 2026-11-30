@@ -135,6 +135,49 @@ async function verifyUser(email, password){
 
 
 
+// -- Get User -------------------------------------------------------
+// Route handler
+// Find the current active user in the database
+// Returns username and id
+async function getUser(req, res){
+    const id = parseInt(req.params.id, 10);
+    if(Number.isNaN(id)){
+        return res.status(400).json({ message: 'Invalid user id '});
+    }
+
+    try{
+        const user = await findUserById(id);
+        if(!user) return res.status(404).json({ message: 'User not found '});
+        
+        return res.status(200).json(user);
+    } catch (err) {
+        console.error('[getUser Error] - ', err.message);
+        return res.status(500).json({ message: 'Server error' });
+    }
+};
+
+
+
+// -- Find User (id) --------------------------------------------------
+// Find a user by their id
+async function findUserById(id){
+
+    // Start the database connection
+    const pool = await getPool();
+    console.log('[getUser] - Connecting to DB...'); 
+
+    const result = await pool.request()
+        .input('id', sql.Int, id)
+        .query(`
+            SELECT Id AS id, username, email,
+                profile_picture_url AS profilePictureUrl, is_admin AS isAdmin
+            FROM dbo.Users
+            WHERE Id = @id
+        `);
+    return result.recordset[0] || null;
+};
+
+
 // -- Find User (email) -----------------------------------------------
 // Find a user by their email (as long as they arent locked out)
 // async function getUserByEmail(req, res){
@@ -161,4 +204,4 @@ async function verifyUser(email, password){
 
 
 
-module.exports = {register, login};
+module.exports = {register, login, getUser};

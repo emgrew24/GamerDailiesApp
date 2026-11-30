@@ -1,5 +1,4 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
-const profile = { name: "SuperGamer24" };
 
 // Placeholder data: replace names and settings with your real ones later
 const categories = [
@@ -145,6 +144,5 @@ settingsList.addEventListener("change", (e) => {
   console.log(`Setting "${setting.name}" is now ${setting.value}`);   // placeholder: save to real data source here
 });
 
-document.getElementById("profileName").textContent = `${profile.name}'s Dashboard`;
 renderCategories();
 renderSettings();

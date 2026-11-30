@@ -1,5 +1,4 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
-const profile = { name: "SuperGamer24" };
 
 // Storing reminder data
 const reminders = [
@@ -76,7 +75,5 @@ function renderRecentLists() {
   });
 }
 
-// Display the users name in the sidebar
-document.getElementById("profileName").textContent = `${profile.name}'s Dashboard`;
 renderReminders();
 renderRecentLists();

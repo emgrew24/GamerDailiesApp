@@ -1,5 +1,4 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
-const profile = { name: "SuperGamer24" };
 
 const COLORS = ["pink", "orange", "yellow", "green", "teal", "blue", "purple"];
 const ICONS = [
@@ -299,4 +298,3 @@ buildPickers();
 applyColor();
 applyIcon();
 renderCalendar();
-document.getElementById("profileName").textContent = `${profile.name}'s Dashboard`;

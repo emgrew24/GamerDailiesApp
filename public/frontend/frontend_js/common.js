@@ -1,1 +1,89 @@
-// This is code thats used across multiple pages to keep consistency 
+// This is code thats used across multiple pages for consistency and convenience
+
+// -- API Cache -------------------------------------------
+// Cache the API URL to avoid multiple asks
+let cached;
+
+async function getConfig(){
+    if(!cached) cached = await window.config.get();
+    return cached;
+};
+
+async function apiFetch(path, options ={}) {
+    const { apiBase, token } = await getConfig();
+    return fetch(`${apiBase}${path}`, {
+        ...options,
+        headers: { 'x-api-token': token, 'Content-Type': 'application/json', ...options.headers },
+    });
+};
+// ----------------------------------------------------------
+
+
+
+// -- Username ----------------------------------------------
+// Find the logged-in user
+function getStoredUser(){
+    try{
+        return JSON.parse(sessionStorage.getItem('user'));
+    } catch {
+        return null;
+    }
+};
+
+// Look up the current user in the database
+// Return the username
+async function getUser(){
+    const stored = getStoredUser();
+    if(!stored) return null;
+
+    try {
+        const res = await apiFetch(`/api/users/${stored.id}`);
+
+        // Fall back on the cached name if the database pull doesn't work first try
+        if(!res.ok) return stored.username; 
+
+        const fresh = await res.json();
+        // Keep cache current
+        sessionStorage.setItem('user', JSON.stringify(fresh));
+        return fresh.username;
+    } catch {
+        // If the database is asleep or unreachable
+        return stored.username;
+    }
+};
+
+
+// Username display on pages
+async function showUsername(){
+    const el = document.getElementById('profileName');
+    if(!el) return;
+
+    // Get the username instantly without waiting for the database
+    const stored = getStoredUser();
+    if(stored) el.textContent = `${stored.username}'s Dashboard`;
+
+    // Afterwards, refresh from the database
+    const username = await getUser();
+    if(username) el.textContent = `${username}'s Dashboard`;
+};
+
+// The function gets called in sidebar.js to load it directly in there
+
+// ----------------------------------------------------------
+
+
+
+// -- Logout ---------------------------------------------
+// Ensure the user can logout properly
+function logout() {
+    sessionStorage.removeItem('user');
+    window.location.replace('profile_select.html');
+};
+
+const logoutBtn = document.getElementById('logoutBtn');
+if(logoutBtn){
+    logoutBtn.addEventListener('click', logout);
+};
+// ----------------------------------------------------------
+
+

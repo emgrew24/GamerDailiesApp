@@ -1,5 +1,4 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
-const profile = { name: "SuperGamer24" };
 
 // Example reminders
 let reminders = [
@@ -194,5 +193,4 @@ document.getElementById("doneBtn").addEventListener("click", () => {
   renderReminders();
 });
 
-document.getElementById("profileName").textContent = `${profile.name}'s Dashboard`;
 renderReminders();

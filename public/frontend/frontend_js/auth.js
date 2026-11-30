@@ -3,26 +3,6 @@
 // and the sign_in page (existing users).
 
 
-// Disclaimer!!!!!! - a lot of this has to be reworked to make it fit into
-// the systems I have planned now but it'll be ok in the end
-
-
-// Cache the API URL to avoid multiple asks
-let cached;
-
-async function getConfig(){
-    if(!cached) cached = await window.config.get();
-    return cached;
-};
-
-async function apiFetch(path, options ={}) {
-    const { apiBase, token } = await getConfig();
-    return fetch(`${apiBase}${path}`, {
-        ...options,
-        headers: { 'x-api-token': token, 'Content-Type': 'application/json', ...options.headers },
-    });
-};
-
 // -------------------------------------------------------
 // == Register ===========================================
 
@@ -33,8 +13,7 @@ if(registerForm){
         // Prevent page refresh on form submit
         e.preventDefault();
 
-        console.log('[registerForm] - Submit btn clicked!');   // remove
-
+       
         // Read the user-entered values and ensure they are valid
         const email = document.getElementById('email').value;
         const username = document.getElementById('username').value;
@@ -65,6 +44,7 @@ if(registerForm){
             };
 
             // If registration is successful, redirect the user to the dashboard
+            sessionStorage.setItem('user', JSON.stringify(data));
             document.getElementById('successMsg').textContent = 'Registered successfuly! Redirecting to dashboard...';
             setTimeout(() => window.location.href = 'dashboard.html', 1500);
             
@@ -75,7 +55,7 @@ if(registerForm){
         };
     });
 
-}
+};
 
 
 
@@ -120,8 +100,8 @@ if(loginForm){
             // and set a session token
             console.log('[LOGIN] - Login Successful');
 
-            localStorage.setItem('token', data.token);
-
+            sessionStorage.setItem('user', JSON.stringify(data));
+            // localStorage.setItem('token', data.token);
             window.location.href = 'dashboard.html';
 
         } catch (err) {
@@ -131,4 +111,4 @@ if(loginForm){
         }
 
     });
-}
+};
