@@ -2,6 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
+const { protect } = require('../middleware/authMiddleware');
 
 // Import controller functions
 const {
@@ -19,9 +20,12 @@ router.post('/register', register);
 // Accepts { email, password } in the req body
 router.post('/login', login);
 
+// Validate user
+router.get('/me', protect, (req, res) => res.status(200).json(req.user));
+
 // --- GET /api/users/ --------------------
 // Accepts { id } in the req body
-router.post('/:id', getUser);
+router.get('/:id', protect, getUser);
 
 
 // Export the router

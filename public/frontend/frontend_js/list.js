@@ -1,4 +1,4 @@
-// THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
+// The functions of the list page
 
 // Soft colors so highlighted text stays readable
 const HIGHLIGHTS = ["#fff3a3", "#ffd6a5", "#c7f0c2", "#ffc2dd", "#bfeff0", "#bde3ff"];
@@ -150,7 +150,7 @@ document.addEventListener("mousedown", (e) => {
 editorScroll.addEventListener("scroll", hideSelectionBar);
 window.addEventListener("resize", hideSelectionBar);
 
-/* ---------- Paste as plain text (keeps outside styles out of your lists) ---------- */
+/* ---------- Paste as plain text (keeps outside styles out of lists) ---------- */
 editor.addEventListener("paste", (e) => {
   e.preventDefault();
   const text = e.clipboardData.getData("text/plain");
@@ -167,7 +167,13 @@ titleInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); editor.focus(); }
 });
 
-document.getElementById("saveListBtn").addEventListener("click", () => {
+
+// -- Save Handler ----------------------------------------------------
+const params = new URLSearchParams(window.location.search);
+const listId = params.get("id");
+
+document.getElementById("saveListBtn").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
   const title = titleInput.value.trim();
   if (!title) {
     document.getElementById("titleError").classList.remove("d-none");
@@ -175,16 +181,51 @@ document.getElementById("saveListBtn").addEventListener("click", () => {
     return;
   }
 
-  const list = {
-    id: Date.now(),
-    title,
-    content: editor.innerHTML,        // formatted content as HTML
-    created: new Date().toISOString().slice(0, 10),
-  };
+  btn.disabled = true;
 
-  console.log("New list:", list);     // placeholder: save to your real data source here
-  window.location.href = "all_lists.html";
+  try{
+    const res = await apiFetch(listId ? `/api/lists/${listId}` : "/api/lists", {
+      method: listId ? "PUT" : "POST",
+      body: JSON.stringify({ title, content: editor.innerHTML }),
+    });
+    if(res.status === 401) { logout(); return; }
+    if(!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.message || `Save failed (${res.status})`);
+    }
+    window.location.href = "all_lists.html";
+  } catch (err) {
+    console.error("Save failed: ", err);
+    btn.disabled = false;
+  }
+
 });
 
-/* ---------- Init ---------- */
+
+// -- Load List ------------------------------------------
+// Load an existing list onto the page
+async function loadList() {
+  console.log("Attempting to load the selected list") // remove
+  if(!listId) return;
+
+  console.log("Loading list: ", listId)  // remove
+
+  try{
+    const res = await apiFetch(`/api/lists/${listId}`);
+  if(res.status === 401) { logout(); return; }
+  // if(!res || !res.ok) return;    // put this back after testing
+  if(!res.ok) throw new Error(`Load failed (${res.status})`); 
+
+  const list = await res.json();
+  console.log("Loaded: ", list) // remove
+
+  titleInput.value = list.title;
+  editor.innerHTML = list.content;
+  } catch (err) {
+    console.error("Load failed: ", err);
+  }
+  
+};
+
+loadList();
 buildSelectionBar();

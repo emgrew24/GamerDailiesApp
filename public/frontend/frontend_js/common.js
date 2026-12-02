@@ -9,11 +9,18 @@ async function getConfig(){
     return cached;
 };
 
-async function apiFetch(path, options ={}) {
+async function apiFetch(path, options = {}) {
     const { apiBase, token } = await getConfig();
+    const stored = getStoredUser();
+
     return fetch(`${apiBase}${path}`, {
         ...options,
-        headers: { 'x-api-token': token, 'Content-Type': 'application/json', ...options.headers },
+        headers: { 
+            'x-api-token': token, 
+            'Content-Type': 'application/json', 
+            ...(stored?.token && { Authorization: `Bearer ${stored.token}` }),
+            ...options.headers ,
+        },
     });
 };
 // ----------------------------------------------------------
@@ -39,12 +46,18 @@ async function getUser(){
     try {
         const res = await apiFetch(`/api/users/${stored.id}`);
 
+        // If the token is expired or invalid
+        if(res.status === 401){
+            logout();
+            return null;
+        };
+
         // Fall back on the cached name if the database pull doesn't work first try
         if(!res.ok) return stored.username; 
 
         const fresh = await res.json();
         // Keep cache current
-        sessionStorage.setItem('user', JSON.stringify(fresh));
+        sessionStorage.setItem('user', JSON.stringify({ ...fresh, token: stored.token }));
         return fresh.username;
     } catch {
         // If the database is asleep or unreachable

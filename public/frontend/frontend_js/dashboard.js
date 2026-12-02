@@ -8,13 +8,10 @@ const reminders = [
     when: "Every Wednesday", time: "3:00 pm" },
 ];
 
-// Storing list data
-const recentLists = [
-  { id: 1, title: "List Title 1" },
-  { id: 2, title: "List Title 2" },
-  { id: 3, title: "List Title 3" },
-  { id: 4, title: "List Title 4" },
-];
+// Keep track of list data
+const RECENT_LIMIT = 8;  // limit the num of lists that show up
+let recentLists = [];
+let listsState = "loading"
 
 // Create elements with the html tag, class list, and content (if there is any)
 function el(tag, className, text) {
@@ -53,6 +50,15 @@ function renderRecentLists() {
   const container = document.getElementById("recentLists");
   container.replaceChildren();
 
+  if(listsState === "loading") {
+    container.append(el("p", "text-muted small", "Loading your lists..."));
+    return;
+  };
+
+  if(listsState === "error"){
+    container.append(el("p", "text-danger small", "Couldn't load your lists. Please try again."));
+  };
+
   // Check if there area any recent lists to display
   if (recentLists.length === 0) {
     container.append(el("p", "text-muted small", "No recent activity yet."));
@@ -73,7 +79,25 @@ function renderRecentLists() {
     col.append(link, el("small", "fw-bold d-block mt-2 text-truncate", list.title));
     container.append(col);
   });
-}
+};
+
+// -- Load Recent Lists --------------------------------------
+async function loadRecentLists(){
+  try {
+    const res = await apiFetch(`/api/lists?limit=${RECENT_LIMIT}`);
+    if(res.status === 401) { logout(); return; }
+    if(!res.ok) throw new Error(`Load failed (${res.status})`);
+
+    recentLists = await res.json();
+    listsState = "ready";
+  } catch (err) {
+    console.error("Load recent lists failed: ", err);
+    listsState = "error";
+  };
+  renderRecentLists();
+};
+
 
 renderReminders();
 renderRecentLists();
+loadRecentLists();

@@ -28,9 +28,10 @@ function start(){
             next();
         });
 
-        // Tell the program to use the pre-determined API routes
+        // Tell the program to use the pre-determined API routes (users, lists, reminders)
         app.use('/api/users', require('../backend/routes/userRoutes'));
-        // Make one for the list & reminder functions later
+        app.use('/api/lists', require('../backend/routes/listRoutes'));
+        // app.use('api/reminders', require('../backend/routes/reminderRoutes')); 
 
         const listener = app.listen(0, '127.0.0.1', () => {
             baseUrl = `http://127.0.0.1:${listener.address().port}`;

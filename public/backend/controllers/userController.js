@@ -8,6 +8,14 @@ const { getPool, sql} = require('../config/db');
 // const MAX_FAILED_ATTEMPTS = 5;
 // const LOCKOUT_MINUTES = 10;
 
+// -- JWT Token -----------------------------------------------------
+const jwt = require('jsonwebtoken');
+const JWT_SECRET = require('../config/jwt');
+
+function generateToken(id) {
+    return jwt.sign({ id }, JWT_SECRET, { expiresIn: '12h' });
+};
+
 
 // -- Register -----------------------------------------------------
 // Route handler
@@ -21,13 +29,13 @@ async function register(req, res){
     // Check if all values were entered before continuing
     if (!email || !username || !password){
         console.log('[REGISTER] - Enter values in all fields');
-        throw new Error("Please enter all fields");
+        return res.status(400).json({ message: 'Please enter all fields' });
     };
 
     // Create the user and add them to the database
     try{
         const user = await createUser(email, username, password);
-        return res.status(201).json(user);
+        return res.status(201).json({ ...user, token: generateToken(user.id) });
     } catch (err) {
         // Check if there are duplicate values (aka. values already in use by another user)
         if(err.number === 2627 || err.number === 2601) {
@@ -42,7 +50,7 @@ async function register(req, res){
 // -- Create User ------------------------------------------------------
 // Take values from register and add a new user to the database
 // Returns the new user
-async function createUser(email,username,password) {
+async function createUser(email, username, password) {
 
     // Create a hash of the users password for security
     const salt = await bcrypt.genSalt(10);
@@ -63,7 +71,7 @@ async function createUser(email,username,password) {
                 INSERTED.profile_picture_url AS profilePictureUrl, INSERTED.is_admin AS isAdmin
             VALUES (@username, @email, @password_hash)
         `);
-    console.log('[register] - Insert user successful!');
+    console.log('[register] - User added!');
     console.log('[register] - The results: ', result.recordset[0]);  // remove
     return result.recordset[0];
 };
@@ -85,6 +93,7 @@ async function login(req, res){
         throw new Error("Please enter all fields");
     };
 
+    // Attempt to verify the user and search for existing account
     try{
         const user = await verifyUser(email, password);
 
@@ -92,7 +101,7 @@ async function login(req, res){
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
-        return res.status(200).json(user);
+        return res.status(200).json({ ...user, token: generateToken(user.id) });
     } catch (err) {
         console.error('[login Error] - ', err.message);
         return res.status(500).json({ message: 'Server error' });
@@ -141,6 +150,12 @@ async function verifyUser(email, password){
 // Returns username and id
 async function getUser(req, res){
     const id = parseInt(req.params.id, 10);
+
+    // Make sure users can only fetch themselves, unless admin
+    if(req.user.id !== id && !req.user.isAdmin){
+        return res.status(403).json({ message: 'Forbidden' });
+    };
+
     if(Number.isNaN(id)){
         return res.status(400).json({ message: 'Invalid user id '});
     }
@@ -164,7 +179,7 @@ async function findUserById(id){
 
     // Start the database connection
     const pool = await getPool();
-    console.log('[getUser] - Connecting to DB...'); 
+    console.log('[findUserById] - Connecting to DB...'); 
 
     const result = await pool.request()
         .input('id', sql.Int, id)
@@ -204,4 +219,4 @@ async function findUserById(id){
 
 
 
-module.exports = {register, login, getUser};
+module.exports = {register, login, getUser, findUserById};

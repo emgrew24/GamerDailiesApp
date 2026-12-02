@@ -1,12 +1,8 @@
-// THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
+// This is where a user can view all of their lists and edit a few things
+// The user can open an existing list from here as well as create a new list
 
-let lists = [
-  { id: 1, title: "Daily Quests",    created: "2026-09-01" },
-  { id: 2, title: "Weekly Raids",    created: "2026-09-05" },
-  { id: 3, title: "Farming Routes",  created: "2026-09-12" },
-  { id: 4, title: "Event Checklist", created: "2026-10-01" },
-  { id: 5, title: "Achievements",    created: "2026-10-03" },
-];
+let lists = [];
+let loadState = "loading"; 
 
 let sortMode = "newest";
 let manageMode = false;
@@ -21,6 +17,58 @@ const duplicateSelectedBtn = document.getElementById("duplicateSelectedBtn");
 const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
 const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
 
+
+// -- API -----------------------------------------------------
+async function api(path, options) {
+  const res = await apiFetch(path, options);
+
+  if(res.status === 401) {
+    logout();
+    throw new Error("Not authorized");
+  };
+
+  if(!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || "Request failed");
+  };
+
+  return res;
+
+};
+
+
+// -- Load Lists -----------------------------------------------------
+async function loadLists() {
+  try{
+    const res = await api("/api/lists");
+    lists = await res.json();
+    loadState = "ready";
+
+    // Drop any IDs that no longer exist
+    for (const id of selectedIds){
+      if(!lists.some(l => l.id === id)) selectedIds.delete(id);
+    }
+  } catch (err) {
+    console.error("Load lists failed: ", err);
+    loadState = "error";
+  };
+  renderLists();
+};
+
+
+// Re-fetches so the page always matches the database
+async function runAction(fn) {
+  try{
+    await fn();
+  } catch (err) {
+    console.error(err);
+    alert(err.message || "Something went wrong")
+  };
+  await loadLists();
+};
+
+
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -33,8 +81,8 @@ function sortedLists() {
   switch (sortMode) {
     case "name-asc":  return copy.sort((a, b) => a.title.localeCompare(b.title));
     case "name-desc": return copy.sort((a, b) => b.title.localeCompare(a.title));
-    case "oldest":    return copy.sort((a, b) => a.created.localeCompare(b.created));
-    default:          return copy.sort((a, b) => b.created.localeCompare(a.created));
+    case "oldest":    return copy.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    default:          return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 }
 
@@ -63,6 +111,20 @@ function updateToolbar() {
 function renderLists() {
   updateToolbar();
   allListsEl.replaceChildren();
+
+  // -- Load States ---------
+  if(loadState === "loading"){
+    allListsEl.append(el("p", "text-muted", "Loading your lists..."));
+    return;
+  };
+
+  if(loadState === "error"){
+    allListsEl.append(el("p", "text-danger", "Couldn't load your lists. Please try again."));
+    return;
+  };
+
+
+
 
   if (lists.length === 0) {
     allListsEl.append(el("p", "text-muted", "You haven't made any lists yet. Click “+ Add New” to get started!"));
@@ -121,6 +183,8 @@ function renderLists() {
   });
 }
 
+// The server will now handle the duplication (once its implemented)
+
 function duplicateList(list, offset = 0) {
   lists.push({
     ...list,
@@ -131,7 +195,7 @@ function duplicateList(list, offset = 0) {
 }
 
 // ---------- Grid clicks (selection + kebab menu actions) ---------- 
-allListsEl.addEventListener("click", (e) => {
+allListsEl.addEventListener("click", async (e) => {
   // Manage mode: clicking a tile or its circle toggles selection instead of opening the list
   if (manageMode) {
     const target = e.target.closest(".list-tile, .select-circle");
@@ -151,16 +215,19 @@ allListsEl.addEventListener("click", (e) => {
 
   const id = Number(btn.closest(".list-item").dataset.id);
   const list = lists.find(l => l.id === id);
+  if (!list) return;
 
+  // RENAME AND DUPLICATE ARE STILL TEMPORARY
   if (btn.dataset.action === "rename") {
     const name = prompt("Rename list:", list.title);   // placeholder: swap for a modal later
     if (name && name.trim()) list.title = name.trim();
   } else if (btn.dataset.action === "duplicate") {
     duplicateList(list);
   } else if (btn.dataset.action === "delete") {
-    if (confirm(`Delete "${list.title}"?`)) lists = lists.filter(l => l.id !== id);
+    if (confirm(`Delete "${list.title}"?`)) {
+      await runAction(() => api(`/api/lists/${id}`, { method: "DELETE" }));
+    };
   }
-  renderLists();
 });
 
 // ---------- Manage Mode Toolbar ---------- 
@@ -176,6 +243,8 @@ document.getElementById("doneBtn").addEventListener("click", () => {
   renderLists();
 });
 
+
+// WILL UPDATE LATER
 duplicateSelectedBtn.addEventListener("click", () => {
   lists.filter(l => selectedIds.has(l.id)).forEach((list, i) => duplicateList(list, i));
   selectedIds.clear();
@@ -190,11 +259,19 @@ deleteSelectedBtn.addEventListener("click", () => {
   deleteModal.show();
 });
 
-document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
-  lists = lists.filter(l => !selectedIds.has(l.id));
+document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+  const ids = [...selectedIds];
   selectedIds.clear();
   deleteModal.hide();
-  renderLists();
+  await runAction(async () => {
+    const results = await Promise.allSettled(
+      ids.map(id => api(`/api/lists/${id}`, { method: "DELETE" }))
+    );
+
+    if(results.some(r => r.status === "rejected")) {
+      throw new Error("Some lists couldn't be deleted.");
+    };
+  });
 });
 
 // ---------- Sort ---------- 
@@ -206,3 +283,4 @@ document.getElementById("sortMenu").addEventListener("click", (e) => {
 });
 
 renderLists();
+loadLists();
