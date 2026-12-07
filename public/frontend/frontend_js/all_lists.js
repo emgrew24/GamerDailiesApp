@@ -68,7 +68,7 @@ async function runAction(fn) {
 };
 
 
-
+// Create an element with a specified class and text content
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -76,6 +76,7 @@ function el(tag, className, text) {
   return node;
 }
 
+// Sort lists
 function sortedLists() {
   const copy = [...lists];
   switch (sortMode) {
@@ -86,6 +87,7 @@ function sortedLists() {
   }
 }
 
+// Create the dropdown edit menu on each list for quick edits
 function buildMenuItem(action, label, extraClass = "") {
   const li = el("li");
   const btn = el("button", `dropdown-item ${extraClass}`.trim(), label);
@@ -125,7 +127,7 @@ function renderLists() {
 
 
 
-
+  // If the user hasn't made any lists yet show placeholder text
   if (lists.length === 0) {
     allListsEl.append(el("p", "text-muted", "You haven't made any lists yet. Click “+ Add New” to get started!"));
     return;
@@ -150,12 +152,13 @@ function renderLists() {
     }
     tile.append(el("i", "bi bi-card-checklist"));
 
+    // Check if a list is selected
     const circle = el("span", `select-circle${isSelected ? " selected" : ""}`);
     circle.setAttribute("aria-hidden", "true");
 
     wrap.append(tile, circle);
 
-    // Title + kebab menu
+    // Title & kebab menu
     const caption = el("div", "d-flex justify-content-between align-items-center mt-2");
     caption.append(el("small", "fw-bold text-truncate", list.title));
 
@@ -184,6 +187,7 @@ function renderLists() {
 }
 
 // The server will now handle the duplication (once its implemented)
+// So the duplicateList function will be reworked (eventually)
 
 function duplicateList(list, offset = 0) {
   lists.push({
@@ -194,9 +198,10 @@ function duplicateList(list, offset = 0) {
   });
 }
 
-// ---------- Grid clicks (selection + kebab menu actions) ---------- 
+// ---------- Grid clicks (selection & kebab menu actions) ---------- 
 allListsEl.addEventListener("click", async (e) => {
-  // Manage mode: clicking a tile or its circle toggles selection instead of opening the list
+
+  // Manage mode - clicking a tile or its circle toggles selection instead of opening the list
   if (manageMode) {
     const target = e.target.closest(".list-tile, .select-circle");
     if (!target) return;
@@ -209,7 +214,7 @@ allListsEl.addEventListener("click", async (e) => {
     return;
   }
 
-  // Normal mode: kebab menu actions
+  // Normal mode - kebab menu actions
   const btn = e.target.closest("[data-action]");
   if (!btn) return;
 
@@ -219,10 +224,12 @@ allListsEl.addEventListener("click", async (e) => {
 
   // RENAME AND DUPLICATE ARE STILL TEMPORARY
   if (btn.dataset.action === "rename") {
-    const name = prompt("Rename list:", list.title);   // placeholder: swap for a modal later
+    const name = prompt("Rename list:", list.title); 
     if (name && name.trim()) list.title = name.trim();
   } else if (btn.dataset.action === "duplicate") {
     duplicateList(list);
+
+    // Deletes the selected list(s)
   } else if (btn.dataset.action === "delete") {
     if (confirm(`Delete "${list.title}"?`)) {
       await runAction(() => api(`/api/lists/${id}`, { method: "DELETE" }));
@@ -244,13 +251,14 @@ document.getElementById("doneBtn").addEventListener("click", () => {
 });
 
 
-// WILL UPDATE LATER
+// WILL UPDATE LATER -------------------- [PLACEHOLDER]
 duplicateSelectedBtn.addEventListener("click", () => {
   lists.filter(l => selectedIds.has(l.id)).forEach((list, i) => duplicateList(list, i));
   selectedIds.clear();
   renderLists();
 });
 
+// -- DELETE SELECTED ------------------------------------------
 deleteSelectedBtn.addEventListener("click", () => {
   const count = selectedIds.size;
   if (count === 0) return;
@@ -259,6 +267,7 @@ deleteSelectedBtn.addEventListener("click", () => {
   deleteModal.show();
 });
 
+// Make the user confirm if they want to delete the selected list(s)
 document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
   const ids = [...selectedIds];
   selectedIds.clear();

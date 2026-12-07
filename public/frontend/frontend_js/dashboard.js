@@ -1,6 +1,7 @@
-// THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
+// There is still placeholder data for all reminder related sections
+// All list related sections should work with their indended purpose
 
-// Storing reminder data
+// Storing reminder data [PLACEHOLDER]
 const reminders = [
   { title: "Game event!", icon: "bi-gift-fill", color: "yellow",
     when: "Mon, Oct 1 - Sat, Oct 31, 2026", time: "All day" },
@@ -21,7 +22,7 @@ function el(tag, className, text) {
   return node;
 }
 
-// Display upcomming reminders 
+// Display upcomming reminders  [PLACEHOLDER]
 function renderReminders() {
   const container = document.getElementById("upcomingReminders");
   container.replaceChildren();

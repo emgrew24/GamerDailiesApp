@@ -3,6 +3,7 @@
 // Soft colors so highlighted text stays readable
 const HIGHLIGHTS = ["#fff3a3", "#ffd6a5", "#c7f0c2", "#ffc2dd", "#bfeff0", "#bde3ff"];
 
+// Element references
 const editor = document.getElementById("editor");
 const editorScroll = document.getElementById("editorScroll");
 const titleInput = document.getElementById("listTitle");
@@ -13,7 +14,7 @@ const selectionBar = document.getElementById("selectionBar");
 // Enter creates <p> paragraphs instead of <div>s
 document.execCommand("defaultParagraphSeparator", false, "p");
 
-/* ---------- Formatting helpers ---------- */
+// -- Formatting helpers -------------------------------- 
 function run(command, value = null) {
   editor.focus();
   document.execCommand("styleWithCSS", false, true);   // highlight becomes background-color
@@ -33,6 +34,7 @@ function currentList() {
   return ul && editor.contains(ul) ? ul : null;
 }
 
+// Create square bullet points 
 function toggleList(square) {
   editor.focus();
   const list = currentList();
@@ -45,11 +47,15 @@ function toggleList(square) {
   if (after) after.classList.toggle("square-list", square);
 }
 
+// Create a table for the user
+// Needs to be reworked to allow adding more rows/columns and removing row/columns
+// along with other things but this works for now
 function insertTable() {
   const row = `<tr>${"<td><br></td>".repeat(3)}</tr>`;
   run("insertHTML", `<table class="table table-bordered"><tbody>${row.repeat(3)}</tbody></table><p><br></p>`);
 }
 
+// List formatting options the user has
 const COMMANDS = {
   h1: () => toggleBlock("h1"),
   h2: () => toggleBlock("h2"),
@@ -63,10 +69,10 @@ const COMMANDS = {
   divider: () => run("insertHorizontalRule"),
 };
 
-/* ---------- Side panel ---------- */
+// -- Side panel ----------------------------------------- 
 function setPanel(open) {
   panelWrap.classList.toggle("open", open);
-  panelWrap.toggleAttribute("inert", !open);     // keeps hidden buttons out of the tab order
+  panelWrap.toggleAttribute("inert", !open);     // Keeps hidden buttons out of the tab order
   openPanelBtn.classList.toggle("d-none", open);
   openPanelBtn.setAttribute("aria-expanded", String(open));
 }
@@ -79,12 +85,13 @@ panelWrap.addEventListener("mousedown", (e) => {
   if (e.target.closest("[data-cmd]")) e.preventDefault();
 });
 
+// Register what the user selects from the options panel
 panelWrap.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-cmd]");
   if (btn) COMMANDS[btn.dataset.cmd]();
 });
 
-/* ---------- Highlight color popup ---------- */
+// -- Highlight color popup ---------------------------------- 
 function buildSelectionBar() {
   const clear = document.createElement("button");
   clear.type = "button";
@@ -120,12 +127,12 @@ function updateSelectionBar() {
   const rect = sel.getRangeAt(0).getBoundingClientRect();
   if (!rect.width && !rect.height) { hideSelectionBar(); return; }
 
-  selectionBar.classList.remove("d-none");        // show first so we can measure it
+  selectionBar.classList.remove("d-none");        // Show first so we can measure it
   const barW = selectionBar.offsetWidth;
   const barH = selectionBar.offsetHeight;
 
   let top = rect.top - barH - 8;
-  if (top < 8) top = rect.bottom + 8;             // no room above: go below
+  if (top < 8) top = rect.bottom + 8;             // No room above: go below
   let left = rect.left + rect.width / 2 - barW / 2;
   left = Math.max(8, Math.min(left, window.innerWidth - barW - 8));
 
@@ -150,14 +157,15 @@ document.addEventListener("mousedown", (e) => {
 editorScroll.addEventListener("scroll", hideSelectionBar);
 window.addEventListener("resize", hideSelectionBar);
 
-/* ---------- Paste as plain text (keeps outside styles out of lists) ---------- */
+// -- Copy Paste -----------------------------------------------
+// Paste as plain text (keep outside styles out of lists)
 editor.addEventListener("paste", (e) => {
   e.preventDefault();
   const text = e.clipboardData.getData("text/plain");
   document.execCommand("insertText", false, text);
 });
 
-/* ---------- Title + Save ---------- */
+// -- Title and Save ---------------------------------------------- 
 titleInput.addEventListener("input", () => {
   document.getElementById("titleError").classList.add("d-none");
 });
@@ -183,16 +191,21 @@ document.getElementById("saveListBtn").addEventListener("click", async (e) => {
 
   btn.disabled = true;
 
+  // Attempt to save the list to the database
   try{
     const res = await apiFetch(listId ? `/api/lists/${listId}` : "/api/lists", {
       method: listId ? "PUT" : "POST",
       body: JSON.stringify({ title, content: editor.innerHTML }),
     });
-    if(res.status === 401) { logout(); return; }
+
+    if(res.status === 401) { logout(); return; };
+
     if(!res.ok) {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.message || `Save failed (${res.status})`);
-    }
+    };
+
+    // Take the user back to the all_lists page after a successful save
     window.location.href = "all_lists.html";
   } catch (err) {
     console.error("Save failed: ", err);
@@ -210,6 +223,7 @@ async function loadList() {
 
   console.log("Loading list: ", listId)  // remove
 
+  // Find the list in the database and load the data on the page
   try{
     const res = await apiFetch(`/api/lists/${listId}`);
   if(res.status === 401) { logout(); return; }
@@ -217,7 +231,7 @@ async function loadList() {
   if(!res.ok) throw new Error(`Load failed (${res.status})`); 
 
   const list = await res.json();
-  console.log("Loaded: ", list) // remove
+  // console.log("Loaded: ", list) // remove
 
   titleInput.value = list.title;
   editor.innerHTML = list.content;

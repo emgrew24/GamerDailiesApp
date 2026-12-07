@@ -21,8 +21,7 @@ function generateToken(id) {
 // Route handler
 // Inserts a new user in the database after they create an account
 async function register(req, res){
-    console.log('[API] - Routed to /api/users/register');  // remove
-    console.log('[register] - Body: ', req.body);
+    console.log('[register] - Body: ', req.body);  // Test line - need to remove
 
     const { email, username, password } = req.body;
 
@@ -82,7 +81,6 @@ async function createUser(email, username, password) {
 // Route handler
 // Allow an existing user to login to their account
 async function login(req, res){
-    console.log('[API] - Routed to /api/users/login');  // remove
     console.log('[login] - Body: ', req.body);
 
     const {email, password} = req.body;
@@ -156,10 +154,12 @@ async function getUser(req, res){
         return res.status(403).json({ message: 'Forbidden' });
     };
 
+    // Check that the id is valid
     if(Number.isNaN(id)){
         return res.status(400).json({ message: 'Invalid user id '});
     }
 
+    // Search for the user in the database
     try{
         const user = await findUserById(id);
         if(!user) return res.status(404).json({ message: 'User not found '});
@@ -175,11 +175,12 @@ async function getUser(req, res){
 
 // -- Find User (id) --------------------------------------------------
 // Find a user by their id
+// Returns the users id, username, and email
 async function findUserById(id){
 
     // Start the database connection
     const pool = await getPool();
-    console.log('[findUserById] - Connecting to DB...'); 
+    console.log('[findUserById] - Searching for user...'); 
 
     const result = await pool.request()
         .input('id', sql.Int, id)

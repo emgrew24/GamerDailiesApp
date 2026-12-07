@@ -5,11 +5,11 @@ const router = express.Router();
 
 // Import controller functions
 const {
-    createList,
-    displayLists,
-    getList,
-    updateList,
-    deleteList
+    createList,         // POST   - Saves the new list and adds it to the database
+    displayLists,       // GET    - Displays the title and dates (no list content is returned)
+    getList,            // GET    - Finds one list by id and returns the title and content
+    updateList,         // PUT    - Updates the list save in the database with the new content
+    deleteList          // DELETE - Deletes a list from the database
 } = require('../controllers/listController');
 
 // Import auth middleware

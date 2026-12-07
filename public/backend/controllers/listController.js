@@ -3,7 +3,7 @@
 
 const bcrypt = require('bcryptjs');
 const { getPool, sql} = require('../config/db');
-const { sanitizeNote } = require('../middleware/sanitizeList');
+const { sanitizeNote } = require('../middleware/sanitizeList'); // Sanitize list content
 
 
 // -- Read ID -----------------------------------------------------
@@ -20,13 +20,15 @@ function readId(req, res){
 
 // -- Create List -----------------------------------------------------
 // Route handler
-// Saves the current list and adds it to the database
+// Saves a new list and adds it to the database
 async function createList(req, res){
     const body = readListBody(req, res); 
     if(!body) return;
     
     try{
         const pool = await getPool();
+        console.log('[createList] - Connecting to DB...'); // remove
+
         const result = await pool.request()
             .input('userId', sql.Int, req.user.id)
             .input('title', sql.NVarChar(80), body.title)
@@ -50,6 +52,9 @@ async function createList(req, res){
 function readListBody(req, res){
     const { title, content } = req.body;
 
+    console.log('[readListBody] List contents - ', req.body);  // remove
+
+    // Check that there is actually list content to save
     if(!title || !title.trim()){
         return res.status(400).json({ message: 'Title is required' });
     };
@@ -70,14 +75,16 @@ function readListBody(req, res){
 // Will get all lists by a user minus the content (for displaying)
 async function displayLists(req, res){
 
-    // Check if there is a limit of the number of lists returned
+    // Check if there is a limit of the number of lists returned 
+    // This is because of the dashboard limit of lists
     const requested = parseInt(req.query.limit, 10);
     const limit = Number.isInteger(requested) && requested > 0
-        ? Math.min(requested, 100)
-        : 2147483647; // If no limit is requested then return everything
+        ? Math.min(requested, 100) : 2147483647; // If no limit is requested then return everything
     
     try{
         const pool = await getPool();
+        console.log('[displayLists] - Connecting to DB...'); // remove
+
         const result = await pool.request()
             .input('userId', sql.Int, req.user.id)
             .input('limit', sql.Int, limit)
@@ -85,9 +92,6 @@ async function displayLists(req, res){
                 SELECT TOP (@limit) Id AS id, list_title AS title, created_at AS createdAt, updated_at AS updatedAt
                 FROM dbo.Lists WHERE user_id = @userId ORDER BY updated_at DESC
             `);
-                // SELECT Id AS id, list_title AS title, created_at AS createdAt, updated_at AS updatedAt
-                // FROM dbo.Lists WHERE user_id = @userId ORDER BY updated_at DESC
-
 
         return res.json(result.recordset);
     } catch (err) {
@@ -101,11 +105,15 @@ async function displayLists(req, res){
 // Route handler
 // Will get one specific list by its id and return the list data
 async function getList(req, res){
+
+    // Check that the list has a valid id before proceeding
     const id = readId(req, res);
     if(id === null) return;
 
     try {
         const pool = await getPool();
+        console.log('[getList] - Connecting to DB...'); // remove
+
         const result = await pool.request()
             .input('id', sql.Int, id)
             .input('userId', sql.Int, req.user.id)
@@ -114,6 +122,7 @@ async function getList(req, res){
                 FROM dbo.Lists WHERE Id = @id AND user_id = @userId    
             `);
 
+        // If nothing is found obviously we have issues
         if(!result.recordset.length) return res.status(404).json({ message: 'List not found' });
         return res.json(result.recordset[0]);
     } catch (err) {
@@ -127,14 +136,19 @@ async function getList(req, res){
 // Route handler
 // Will update a list after a user edits some part and saves the changes
 async function updateList(req, res){
+
+    // Check that the list has a valid id
     const id = readId(req, res);
     if(id === null) return;
 
+    // Read the list body and make sure it is valid to be updated
     const body = readListBody(req, res);
     if(!body) return;
 
     try {
         const pool = await getPool();
+        console.log('[updateList] - Connecting to DB...'); // remove
+
         const result = await pool.request()
             .input('id', sql.Int, id)
             .input('userId', sql.Int, req.user.id)
@@ -159,11 +173,15 @@ async function updateList(req, res){
 // Route handler
 // Will delete a list with its given id
 async function deleteList(req, res){
+
+    // Validate the id
     const id = readId(req, res);
     if(id === null) return;
 
     try {
         const pool = await getPool();
+        console.log('[deleteList] - Connecting to DB...');  // remove
+
         const result = await pool.request()
             .input('id', sql.Int, id)
             .input('userId', sql.Int, req.user.id)
@@ -180,6 +198,8 @@ async function deleteList(req, res){
     };
 };
 
+
+// Add a duplication handler
 
 
 module.exports = { createList, displayLists, getList, updateList, deleteList };
