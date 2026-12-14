@@ -220,4 +220,4 @@ async function findUserById(id){
 
 
 
-module.exports = {register, login, getUser, findUserById};
+module.exports = {register, login, getUser, findUserById, createUser};

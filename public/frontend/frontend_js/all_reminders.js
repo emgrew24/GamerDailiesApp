@@ -1,13 +1,8 @@
 // THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
 
 // Example reminders
-let reminders = [
-  { id: 1, title: "Game event!",  icon: "bi-gift-fill",  color: "yellow", when: "Mon, Oct 1 - Sat, Oct 31, 2026", time: "All day", active: true },
-  { id: 2, title: "Do tasks",     icon: "bi-star-fill",  color: "orange", when: "Every Wednesday", time: "3:00 pm", active: true },
-  { id: 3, title: "Pet animals",  icon: "bi-heart-fill", color: "green",  when: "Every Weekday",   time: "4:30 pm", active: true },
-  { id: 4, title: "Daily login",  icon: "bi-alarm-fill", color: "pink",   when: "Every Weekday",   time: "3:00 pm", active: true },
-  { id: 5, title: "Do tasks",     icon: "bi-star-fill",  color: "teal",   when: "Every Monday",    time: "3:00 pm", active: false },
-];
+let reminders = [];
+let remindersState = "loading";
 
 const COLORS = ["pink", "orange", "yellow", "green", "teal", "blue", "purple"];
 const ICONS = [
@@ -22,6 +17,7 @@ let pickerTarget = null;   // { id, type: "color" | "icon" }
 const areaEl = document.getElementById("remindersArea");
 const activeEl = document.getElementById("activeReminders");
 const inactiveEl = document.getElementById("inactiveReminders");
+const pageErrorEl = document.getElementById("pageError");
 const normalActions = document.getElementById("normalActions");
 const manageActions = document.getElementById("manageActions");
 const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
@@ -32,7 +28,7 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
-}
+};
 
 function buildMenuItem(action, label, extraClass = "") {
   const li = el("li");
@@ -41,7 +37,7 @@ function buildMenuItem(action, label, extraClass = "") {
   btn.dataset.action = action;
   li.append(btn);
   return li;
-}
+};
 
 function buildReminder(r) {
   const item = el("div", "reminder-item");
@@ -82,13 +78,13 @@ function buildReminder(r) {
   icon.append(el("i", `bi ${r.icon}`));
 
   const meta = el("div", "reminder-meta d-flex gap-3");
-  meta.append(el("span", "", r.when), el("span", "", r.time));
+  meta.append(el("span", "", ReminderUtils.describeWhen(r)), el("span", "", ReminderUtils.describeTime(r)));
 
   card.append(icon, el("div", "reminder-title text-truncate", r.title), meta);
 
   item.append(controls, card);
   return item;
-}
+};
 
 function renderColumn(container, items, emptyText) {
   container.replaceChildren();
@@ -104,9 +100,58 @@ function renderReminders() {
   manageActions.classList.toggle("d-none", !manageMode);
   areaEl.classList.toggle("manage-mode", manageMode);
 
+  // Loading or failed to load
+  if (remindersState !== "ready") {
+    const loading = remindersState === "loading";
+    const message = el("p", loading ? "text-muted small" : "text-danger small",
+      loading ? "Loading your reminders..." : "Couldn't load your reminders. Please try again.");
+    activeEl.replaceChildren(message);
+    inactiveEl.replaceChildren();
+    return;
+  };
+
   renderColumn(activeEl, reminders.filter(r => r.active), "No active reminders.");
   renderColumn(inactiveEl, reminders.filter(r => !r.active), "No inactive reminders.");
-}
+};
+
+// Show (or clear) an error message above the reminders
+function showPageError(message) {
+  pageErrorEl.textContent = message;
+  pageErrorEl.classList.toggle("d-none", !message);
+};
+
+// Load all of the user's reminders
+async function loadReminders() {
+  try {
+    const res = await ReminderUtils.request("/api/reminders");
+    reminders = await res.json();
+    remindersState = "ready";
+  } catch (err) {
+    if (err.unauthorized) return;
+    console.error("Load reminders failed: ", err);
+    remindersState = "error";
+  }
+  renderReminders();
+};
+
+// Save a quick change to a reminder (turn on/off, color, icon)
+async function changeReminder(id, changes) {
+  showPageError("");
+
+  try {
+    const res = await ReminderUtils.request(`/api/reminders/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(changes),
+    });
+    const updated = await res.json();
+    reminders = reminders.map(r => r.id === id ? updated : r);
+    renderReminders();
+  } catch (err) {
+    if (err.unauthorized) return;
+    console.error("Update reminder failed: ", err);
+    showPageError(err.message);
+  }
+};
 
 function openPicker(reminder, type) {
   pickerTarget = { id: reminder.id, type };
@@ -132,9 +177,9 @@ function openPicker(reminder, type) {
       b.append(el("i", `bi ${iconClass}`));
       options.append(b);
     });
-  }
+  };
   pickerModal.show();
-}
+};
 
 /* ---------- Card actions (menu items + on/off button) ---------- */
 areaEl.addEventListener("click", (e) => {
@@ -169,17 +214,25 @@ document.getElementById("pickerOptions").addEventListener("click", (e) => {
   const choice = e.target.closest("[data-value]");
   if (!choice || !pickerTarget) return;
 
-  const reminder = reminders.find(r => r.id === pickerTarget.id);
-  reminder[pickerTarget.type] = choice.dataset.value;
+  changeReminder(pickerTarget.id, { [pickerTarget.type]: choice.dataset.value });
   pickerModal.hide();
-  renderReminders();
 });
 
-document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
-  reminders = reminders.filter(r => r.id !== pendingDeleteId);
+document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+  const id = pendingDeleteId;
   pendingDeleteId = null;
   deleteModal.hide();
-  renderReminders();
+  showPageError("");
+
+  try {
+    await ReminderUtils.request(`/api/reminders/${id}`, { method: "DELETE" });
+    reminders = reminders.filter(r => r.id !== id);
+    renderReminders();
+  } catch (err) {
+    if (err.unauthorized) return;
+    console.error("Delete reminder failed: ", err);
+    showPageError(err.message);
+  }
 });
 
 /* ---------- Manage mode toggle ---------- */
@@ -194,3 +247,4 @@ document.getElementById("doneBtn").addEventListener("click", () => {
 });
 
 renderReminders();
+loadReminders();

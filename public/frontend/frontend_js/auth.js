@@ -102,7 +102,7 @@ if(loginForm){
 
             sessionStorage.setItem('user', JSON.stringify(data));
             // localStorage.setItem('token', data.token);
-            window.location.href = 'dashboard.html';
+            window.location.href = data.isAdmin ? 'admin/admin_user_mgt.html' : 'dashboard.html';
 
         } catch (err) {
             // Message shows if fetch failed - indicates potential backend issue

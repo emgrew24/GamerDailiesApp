@@ -28,7 +28,7 @@
     made to the current reminder -->
 
 
-    <div class="d-flex vh-100">
+     <div class="d-flex vh-100">
 
         <!-- Sidebar Template -->
         <gamer-dailies-sidebar></gamer-dailies-sidebar>
@@ -172,7 +172,8 @@
 
                     <!-- Save / Cancel -->
                     <div class="d-flex justify-content-end gap-2 mt-4">
-                        <button type="submit" class="btn btn-success btn-sm fw-bold px-4">Save</button>
+                        <p id="saveError" class="text-danger small mb-0 me-auto align-self-center d-none" role="alert"></p>
+                        <button type="submit" id="saveBtn" class="btn btn-success btn-sm fw-bold px-4">Save</button>
                         <a href="all_reminders.html" class="btn btn-secondary btn-sm fw-bold px-4">Cancel</a>
                     </div>
 
@@ -184,6 +185,8 @@
     <script src="../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="frontend_js/common.js"></script>
     <script src="frontend_js/templates/sidebar.js"></script>
+    <script src="../shared/reminderSchedule.js"></script>
+    <script src="frontend_js/reminder_utils.js"></script>
     <script src="frontend_js/reminder.js"></script>
     
 </body>

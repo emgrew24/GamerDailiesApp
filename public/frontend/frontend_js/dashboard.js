@@ -1,13 +1,9 @@
 // There is still placeholder data for all reminder related sections
 // All list related sections should work with their indended purpose
 
-// Storing reminder data [PLACEHOLDER]
-const reminders = [
-  { title: "Game event!", icon: "bi-gift-fill", color: "yellow",
-    when: "Mon, Oct 1 - Sat, Oct 31, 2026", time: "All day" },
-  { title: "Do tasks", icon: "bi-star-fill", color: "orange",
-    when: "Every Wednesday", time: "3:00 pm" },
-];
+const UPCOMING_LIMIT =5; // limit the num of reminders that show up
+let upcomingReminders = [];
+let remindersState = "loading";
 
 // Keep track of list data
 const RECENT_LIMIT = 8;  // limit the num of lists that show up
@@ -22,29 +18,39 @@ function el(tag, className, text) {
   return node;
 }
 
-// Display upcomming reminders  [PLACEHOLDER]
+// Display upcomming reminders
 function renderReminders() {
   const container = document.getElementById("upcomingReminders");
   container.replaceChildren();
 
-  if (reminders.length === 0) {
+  if (remindersState === "loading") {
+    container.append(el("p", "text-muted small", "Loading your reminders..."));
+    return;
+  }
+
+  if (remindersState === "error") {
+    container.append(el("p", "text-danger small", "Couldn't load your reminders. Please try again."));
+    return;
+  }
+
+  if (upcomingReminders.length === 0) {
     container.append(el("p", "text-muted small", "No upcoming reminders."));
     return;
   }
 
-  reminders.forEach(r => {
+  upcomingReminders.forEach(r => {
     const card = el("div", `reminder-card reminder-${r.color}`);
 
     const icon = el("div", "reminder-icon");
     icon.append(el("i", `bi ${r.icon}`));
 
     const meta = el("div", "reminder-meta");
-    meta.append(el("div", "", r.when), el("div", "", r.time));
+    meta.append(el("div", "", ReminderUtils.describeWhen(r)), el("div", "", ReminderUtils.describeTime(r)));
 
     card.append(icon, el("div", "reminder-title", r.title), meta);
     container.append(card);
   });
-}
+};
 
 // Display recently created/opened lists
 function renderRecentLists() {
@@ -82,6 +88,34 @@ function renderRecentLists() {
   });
 };
 
+// -- Load Upcoming Reminders --------------------------------
+// Gets the user's active reminders, works out when each one happens next,
+// and shows the soonest few (reminders that are completely over are left out)
+async function loadUpcomingReminders(){
+  try {
+    const res = await ReminderUtils.request("/api/reminders?active=true");
+    const active = await res.json();
+    const now = new Date();
+
+    upcomingReminders = active
+      .map(reminder => ({ reminder, next: ReminderUtils.nextOccurrence(reminder, now) }))
+      .filter(item => item.next)
+      .sort((a, b) =>
+        a.next.startDate.localeCompare(b.next.startDate) ||                         // soonest date first
+        (a.reminder.startTime || "").localeCompare(b.reminder.startTime || ""))     // then earliest time (all-day first)
+      .slice(0, UPCOMING_LIMIT)
+      .map(item => item.reminder);
+
+    remindersState = "ready";
+  } catch (err) {
+    if (err.unauthorized) return;
+    console.error("Load upcoming reminders failed: ", err);
+    remindersState = "error";
+  };
+  renderReminders();
+};
+
+
 // -- Load Recent Lists --------------------------------------
 async function loadRecentLists(){
   try {
@@ -101,4 +135,5 @@ async function loadRecentLists(){
 
 renderReminders();
 renderRecentLists();
+loadUpcomingReminders();
 loadRecentLists();

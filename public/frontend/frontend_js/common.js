@@ -90,6 +90,7 @@ async function showUsername(){
 // Ensure the user can logout properly
 function logout() {
     sessionStorage.removeItem('user');
+    stopNotifications();
     window.location.replace('profile_select.html');
 };
 
@@ -100,4 +101,23 @@ if(logoutBtn){
 // ----------------------------------------------------------
 
 
-// More things will be added here eventually
+// -- Reminder Notifications ---------------------------------
+// Reminder pop-ups are handled by Electron in the background. It just needs to be told who's
+// logged in (it checks the login token itself) and when they log out.
+// This runs on every page, so notifications start as soon as someone is logged in
+// (it does nothing if they're already running)
+function startNotifications(){
+    const stored = getStoredUser();
+    if(!stored?.token || !window.notifications) return;
+
+    window.notifications.start(stored.token).catch(() => {});
+};
+
+function stopNotifications(){
+    if(window.notifications) window.notifications.stop().catch(() => {});
+};
+
+startNotifications();
+// ----------------------------------------------------------
+
+

@@ -28,4 +28,12 @@ async function protect(req, res, next){
     }
 };
 
-module.exports = { protect };
+// Only lets adminns through. Always use AFTER protect so req.user exists
+function adminOnly(req, res, next){
+    if(!req.user || !req.user.isAdmin){
+        return res.status(403).json({ message: 'Admin access required' });
+    };
+    next();
+};
+
+module.exports = { protect, adminOnly };

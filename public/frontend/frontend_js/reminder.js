@@ -1,4 +1,4 @@
-// THIS IS ALL PLACEHOLDER DATA FOR TESTING UNTIL BACKEND GETS SET UP
+// Contains all frontend reminder creation/ editing functionality
 
 const COLORS = ["pink", "orange", "yellow", "green", "teal", "blue", "purple"];
 const ICONS = [
@@ -29,6 +29,8 @@ const customRepeat = document.getElementById("customRepeat");
 const dateError = document.getElementById("dateError");
 const calGrid = document.getElementById("calGrid");
 const calTitle = document.getElementById("calTitle");
+const saveBtn = document.getElementById("saveBtn");
+const saveError = document.getElementById("saveError");
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -42,19 +44,18 @@ const pad = n => String(n).padStart(2, "0");
 const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 
-/* ---------- Load + fill an existing reminder ---------- */
+/* ---------- Load & fill an existing reminder ---------- */
 
-// Placeholder: replace with a lookup in real data source later
-function loadReminder(id) {
-  const saved = [
-    { id: 1, title: "Game event!", description: "", color: "yellow", icon: "bi-gift-fill",
-      allDay: true, startDate: "2026-10-01", startTime: null, endDate: "2026-10-31", endTime: null,
-      repeat: "never", active: true },
-    { id: 2, title: "Do tasks", description: "Finish the weekly quests", color: "orange", icon: "bi-star-fill",
-      allDay: false, startDate: "2026-10-07", startTime: "15:00", endDate: "2026-10-07", endTime: "15:30",
-      repeat: "week", active: true },
-  ];
-  return saved.find(r => r.id === id) || null;
+// Get the reminder from the database (throws if it can't be loaded)
+async function loadReminder(id) {
+  const res = await ReminderUtils.request(`/api/reminders/${id}`);
+  return res.json();
+}
+
+// Show (or clear) a message next to the Save button
+function showFormError(message) {
+  saveError.textContent = message;
+  saveError.classList.toggle("d-none", !message);
 }
 
 function fillForm(r) {
@@ -87,9 +88,9 @@ function fillForm(r) {
   }
 
   showMonthOf(r.startDate);
-}
+};
 
-/* ---------- Color + icon pickers ---------- */
+/* ---------- Color & icon pickers ---------- */
 function applyColor() {
   formWrap.className = `reminder-form-wrap reminder-${state.color} mx-auto`;
   document.getElementById("colorBtn").className = `color-swatch reminder-${state.color}`;
@@ -119,7 +120,7 @@ function buildPickers() {
     b.append(el("i", `bi ${iconClass}`));
     iconOptions.append(b);
   });
-}
+};
 
 document.getElementById("colorOptions").addEventListener("click", (e) => {
   const b = e.target.closest("[data-color]");
@@ -136,7 +137,7 @@ document.getElementById("iconOptions").addEventListener("click", (e) => {
   applyIcon();
 });
 
-/* ---------- Mini calendar ---------- */
+// ---------- Mini calendar ---------- 
 function renderCalendar() {
   calTitle.textContent = new Date(viewYear, viewMonth, 1)
     .toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -161,20 +162,20 @@ function renderCalendar() {
     if (iso === todayISO) btn.classList.add("today");
     calGrid.append(btn);
   }
-}
+};
 
 function showMonthOf(iso) {
   const d = parseISO(iso);
   viewYear = d.getFullYear();
   viewMonth = d.getMonth();
-}
+};
 
 function changeMonth(delta) {
   const d = new Date(viewYear, viewMonth + delta, 1);
   viewYear = d.getFullYear();
   viewMonth = d.getMonth();
   renderCalendar();
-}
+};
 
 document.getElementById("calPrev").addEventListener("click", () => changeMonth(-1));
 document.getElementById("calNext").addEventListener("click", () => changeMonth(1));
@@ -198,12 +199,12 @@ calGrid.addEventListener("click", (e) => {
   renderCalendar();
 });
 
-/* ---------- Date/time fields ---------- */
+// ---------- Date/time fields ---------- 
 function syncInputsFromState() {
   startDate.value = state.start;
   endDate.value = state.end;
   validateDates();
-}
+};
 
 startDate.addEventListener("change", () => {
   if (!startDate.value) return;
@@ -243,21 +244,24 @@ function validateDates() {
   endDate.classList.toggle("is-invalid", !ok);
   dateError.classList.toggle("d-none", ok);
   return ok;
-}
+};
 
-/* ---------- Save ---------- */
+// ---------- Save ---------- 
 titleInput.addEventListener("input", () => titleInput.classList.remove("is-invalid"));
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  showFormError("");
 
   const titleOk = titleInput.value.trim() !== "";
   titleInput.classList.toggle("is-invalid", !titleOk);
   const datesOk = validateDates();
   if (!titleOk || !datesOk) return;
 
+  // Keep the custom interval between 1 and 999 (what the server accepts)
+  const interval = Math.min(999, Math.max(1, Math.floor(Number(document.getElementById("customInterval").value)) || 1));
+
   const reminder = {
-    id: Date.now(),
     title: titleInput.value.trim(),
     description: document.getElementById("descInput").value.trim(),
     color: state.color,
@@ -268,33 +272,69 @@ form.addEventListener("submit", (e) => {
     endDate: endDate.value,
     endTime: allDayToggle.checked ? null : endTime.value,
     repeat: repeatSelect.value === "custom"
-      ? { every: Number(document.getElementById("customInterval").value) || 1,
-          unit: document.getElementById("customUnit").value }
+      ? { every: interval, unit: document.getElementById("customUnit").value }
       : repeatSelect.value,
-    active: true,
   };
 
-  console.log("New reminder:", reminder);   // placeholder: save to your real data source here
-  window.location.href = "all_reminders.html";
+  saveBtn.disabled = true;
+
+  // Attempt to save the reminder to the database
+  try {
+    await ReminderUtils.request(isEditing ? `/api/reminders/${editId}` : "/api/reminders", {
+      method: isEditing ? "PUT" : "POST",
+      body: JSON.stringify(reminder),
+    });
+
+    // Take the user back to the all_reminders page after a successful save
+    window.location.href = "all_reminders.html";
+  } catch (err) {
+    if (err.unauthorized) return;
+    console.error("Save failed: ", err);
+    showFormError(err.message);
+    saveBtn.disabled = false;
+  }
+
 });
 
-/* ---------- Init ---------- */
-const existing = isEditing ? loadReminder(editId) : null;
+// ---------- Init ---------- 
+async function init() {
+  let existing = null;
 
-if (isEditing && !existing) {
-  window.location.href = "all_reminders.html";   // bad or stale id: nothing to edit
-} else if (existing) {
-  fillForm(existing);
-  document.title = "Edit Reminder";
-  document.getElementById("pageHeading").textContent = "Edit Reminder";
-} else {
-  const today = toISO(new Date());
-  state.start = state.end = today;
-  startDate.value = endDate.value = today;
-  showMonthOf(today);
-}
+  if (isEditing) {
+    saveBtn.disabled = true;   // Can't save until the reminder has loaded (or it would overwrite it with blanks)
 
-buildPickers();
-applyColor();
-applyIcon();
-renderCalendar();
+    try {
+      existing = await loadReminder(editId);
+      saveBtn.disabled = false;
+    } catch (err) {
+      if (err.unauthorized) return;
+
+      // Bad or stale id: nothing to edit
+      if (err.status === 400 || err.status === 404) {
+        window.location.href = "all_reminders.html";
+        return;
+      }
+
+      console.error("Load failed: ", err);
+      showFormError("Couldn't load this reminder. Please go back and try again.");
+    }
+  }
+
+  if (existing) {
+    fillForm(existing);
+    document.title = "Edit Reminder";
+    document.getElementById("pageHeading").textContent = "Edit Reminder";
+  } else {
+    const today = toISO(new Date());
+    state.start = state.end = today;
+    startDate.value = endDate.value = today;
+    showMonthOf(today);
+  }
+
+  buildPickers();
+  applyColor();
+  applyIcon();
+  renderCalendar();
+};
+
+init();

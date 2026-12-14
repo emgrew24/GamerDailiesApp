@@ -1,0 +1,75 @@
+/* Styles for the admin pages (shares the colors/look from global.css) */
+
+/* Top navigation bar (matches the sidebar grey) */
+.admin-nav {
+  background-color: #ebebeb;
+  border-bottom: 1px solid #333;
+}
+
+.admin-logo {
+  height: 36px;
+  width: 36px;
+  object-fit: cover;
+}
+
+/* Search box */
+.admin-search {
+  max-width: 340px;
+  border: 1px solid #000;
+  border-radius: 8px;
+}
+
+/* White card around the users table (same border style as the auth cards) */
+.admin-card {
+  background-color: #fff;
+  border: 1px solid #000;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.admin-card thead th {
+  background-color: #c4c4c4;
+  border-bottom: 1px solid #000;
+  white-space: nowrap;
+}
+
+.admin-card td,
+.admin-card th {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Long emails/usernames shouldn't stretch the table */
+.admin-cell {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Small round buttons in the actions column */
+.admin-action {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pop-up windows (same look as the sign in / register cards) */
+.admin-modal {
+  background-color: #c4c4c4;
+  border: 1px solid #000;
+  border-radius: 28px;
+  padding: 2rem 2.5rem;
+}
+
+.admin-modal .form-control {
+  border: 1px solid #000;
+  border-radius: 8px;
+}
+
+.admin-modal .form-control:disabled {
+  background-color: #e2e2e2;
+}
